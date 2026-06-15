@@ -1012,8 +1012,8 @@ function initFirebaseListeners() {
             const oldValue = appState.relays[id];
             updateRelayUI(id, val);
             
-            // Berikan notifikasi jika bukan inisialisasi awal dan ada perbedaan aktual
-            if (!isInitialRelayLoad && oldValue !== undefined && oldValue !== val) {
+            // Berikan notifikasi jika bukan inisialisasi awal dan ada perbedaan aktual, serta tidak dalam mode otomatis (Disco/Rotator)
+            if (!isInitialRelayLoad && oldValue !== undefined && oldValue !== val && !appState.discoActive && !appState.rotatorActive) {
               const statusName = val === 1 ? "MENYALA" : "PADAM";
               const relayNum = id.replace("relay", "");
               showToast(`Status Sinkronisasi`, `Relay ${relayNum} telah ${statusName} oleh client external / physical switch`, "info");
