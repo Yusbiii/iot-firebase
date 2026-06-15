@@ -742,6 +742,34 @@ function initVoiceCommand() {
 }
 
 /**
+ * Melakukan Text-to-Speech (TTS) asisten suara dalam Bahasa Indonesia
+ */
+function speakResponse(text) {
+  if (!('speechSynthesis' in window)) {
+    console.warn("Speech Synthesis tidak didukung di browser ini.");
+    return;
+  }
+
+  // Batalkan suara yang sedang berbicara sebelumnya agar tidak tumpang tindih
+  window.speechSynthesis.cancel();
+
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = "id-ID";
+  
+  // Ambil daftar suara dan cari yang berbahasa Indonesia jika ada
+  const voices = window.speechSynthesis.getVoices();
+  const idVoice = voices.find(v => v.lang.toLowerCase().replace('_', '-').startsWith('id'));
+  if (idVoice) {
+    utterance.voice = idVoice;
+  }
+  
+  utterance.pitch = 1.05; // Sedikit lebih ramah/tinggi
+  utterance.rate = 1.05;  // Sedikit lebih cepat agar tanggap
+  
+  window.speechSynthesis.speak(utterance);
+}
+
+/**
  * Memproses string hasil translate suara menjadi perintah relasi database
  */
 function executeVoiceCommand(commandText) {
@@ -828,7 +856,26 @@ function executeVoiceCommand(commandText) {
     }
   }
 
-  // 3. Perintah Lampu Tunggal ON
+  // 3. Perintah Cek Sensor
+  if (!matched) {
+    if (normalizedCommand.includes("cek sensor") || 
+        normalizedCommand.includes("status sensor") || 
+        normalizedCommand.includes("berapa suhu") || 
+        normalizedCommand.includes("suhu sekarang") || 
+        normalizedCommand.includes("temperatur sekarang") || 
+        normalizedCommand.includes("kelembapan sekarang") || 
+        normalizedCommand.includes("kelembaban sekarang") || 
+        normalizedCommand.includes("baca sensor") ||
+        normalizedCommand.includes("informasi sensor")) {
+      
+      const temp = parseFloat(appState.sensor.temperature).toFixed(1);
+      const hum = parseInt(appState.sensor.humidity);
+      responseMsg = `Suhu saat ini adalah ${temp} derajat Celcius, dengan kelembaban ${hum} persen.`;
+      matched = true;
+    }
+  }
+
+  // 4. Perintah Lampu Tunggal ON
   if (!matched) {
     for (let i = 1; i <= 4; i++) {
       const phraseOn = `nyalakan lampu ${i}`;
@@ -844,7 +891,7 @@ function executeVoiceCommand(commandText) {
     }
   }
 
-  // 4. Perintah Lampu Tunggal OFF
+  // 5. Perintah Lampu Tunggal OFF
   if (!matched) {
     for (let i = 1; i <= 4; i++) {
        const phraseOff = `matikan lampu ${i}`;
@@ -860,7 +907,7 @@ function executeVoiceCommand(commandText) {
     }
   }
 
-  // 5. Perintah Semua Lampu ON
+  // 6. Perintah Semua Lampu ON
   if (!matched) {
     if (normalizedCommand.includes("nyalakan semua") || normalizedCommand.includes("hidupkan semua")) {
       stopSpecialModes();
@@ -881,7 +928,7 @@ function executeVoiceCommand(commandText) {
     }
   }
 
-  // 6. Perintah Semua Lampu OFF
+  // 7. Perintah Semua Lampu OFF
   if (!matched) {
     if (normalizedCommand.includes("matikan semua") || normalizedCommand.includes("padamkan semua")) {
       stopSpecialModes();
@@ -906,9 +953,11 @@ function executeVoiceCommand(commandText) {
   if (matched) {
     showToast("Perintah Dikenali", responseMsg, "success");
     addSystemLog(`Voice Trigger: "${commandText}" → Sukses memproses: "${responseMsg}"`, "voice");
+    speakResponse(responseMsg);
   } else {
     showToast("Perintah Tidak Dikenali", `Ucapkan instruksi dengan jelas sesuai standar (contoh: "Nyalakan lampu 1" atau "Nyalakan mode disko")`, "warning");
     addSystemLog(`Voice Trigger: "${commandText}" → Gagalan memparsing perintah`, "error");
+    speakResponse("Maaf, perintah tidak dikenal.");
   }
 }
 
