@@ -1,0 +1,207 @@
+/* Custom CSS - Smart Home IoT Dashboard Premium */
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Poppins", "Inter", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.4);
+}
+::-webkit-scrollbar-thumb {
+  background: #0ea5e9;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #3b82f6;
+}
+
+/* Base Body Styles */
+body {
+  font-family: 'Poppins', sans-serif;
+  position: relative;
+  background: radial-gradient(circle at 50% 50%, #030712 0%, #090d16 100%);
+  background-attachment: fixed;
+}
+
+/* Glowing Neon Borders & Backgrounds */
+.glass-panel {
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+/* Floaters for Background Blur */
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+    opacity: 0.2;
+  }
+  50% {
+    transform: translateY(-20px) scale(1.1);
+    opacity: 0.35;
+  }
+}
+
+@keyframes float-delayed {
+  0%, 100% {
+    transform: translateY(0) scale(1.1);
+    opacity: 0.15;
+  }
+  50% {
+    transform: translateY(20px) scale(0.95);
+    opacity: 0.3;
+  }
+}
+
+.animate-float-slow {
+  animation: float 12s ease-in-out infinite;
+}
+
+.animate-float-delayed {
+  animation: float-delayed 15s ease-in-out infinite;
+}
+
+/* Glowing effects for active components */
+.active-relay {
+  box-shadow: 0 0 35px rgba(245, 158, 11, 0.15);
+  border-color: rgba(245, 158, 11, 0.35) !important;
+}
+
+/* Radial Glow Behind active relays */
+.bg-radial-glow {
+  background: radial-gradient(circle, rgba(245, 158, 11, 0.12) 0%, rgba(0, 0, 0, 0) 70%);
+}
+
+.active-relay .bg-radial-glow {
+  opacity: 1 !important;
+}
+
+/* Active bulb styles */
+.active-bulb {
+  color: #fbbf24 !important;
+  filter: drop-shadow(0 0 15px rgba(251, 191, 36, 0.85));
+}
+
+.active-bulb-container {
+  background: rgba(251, 191, 36, 0.1) !important;
+  border-color: rgba(251, 191, 36, 0.4) !important;
+  animation: lamp-pulse 2s infinite alternate;
+}
+
+@keyframes lamp-pulse {
+  0% {
+    box-shadow: 0 0 5px rgba(251, 191, 36, 0.2);
+  }
+  100% {
+    box-shadow: 0 0 20px rgba(251, 191, 36, 0.5);
+  }
+}
+
+/* Microphone active shadow pulse */
+@keyframes mic-glow {
+  0% {
+    box-shadow: 0 0 10px rgba(168, 85, 247, 0.4);
+    border-color: rgba(168, 85, 247, 0.4);
+  }
+  100% {
+    box-shadow: 0 0 30px rgba(168, 85, 247, 0.8);
+    border-color: rgba(168, 85, 247, 0.9);
+  }
+}
+
+.mic-active {
+  animation: mic-glow 1.5s infinite alternate !important;
+  background: rgba(168, 85, 247, 0.15) !important;
+  color: #c084fc !important;
+}
+
+/* Circular Dashboard Gauge Details */
+circle {
+  transition: stroke-dashoffset 0.85s ease-out;
+}
+
+/* Toast Animations */
+@keyframes fadeInSlide {
+  from {
+    opacity: 0;
+    transform: translateY(-20px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes fadeOutSlide {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-20px) scale(0.95);
+  }
+}
+
+.toast-in {
+  animation: fadeInSlide 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.toast-out {
+  animation: fadeOutSlide 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Responsive utilities and sizes */
+.text-2xs {
+  font-size: 0.65rem;
+}
+.text-xs-mono {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+}
+
+/* ESP32 Heartbeat pulse indicators */
+.pulse-green {
+  background-color: #10b981;
+  box-shadow: 0 0 15px rgba(16, 185, 129, 0.85);
+}
+
+.pulse-red {
+  background-color: #ef4444;
+  box-shadow: 0 0 10px rgba(239, 68, 68, 0.85);
+}
+
+/* Waveform Visualizer for Command Recording */
+.speech-wave {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 15px;
+  margin-left: 10px;
+}
+
+.speech-bar {
+  width: 3px;
+  height: 100%;
+  background-color: #a855f7;
+  border-radius: 3px;
+  animation: wave 1s ease-in-out infinite alternate;
+}
+
+.speech-bar:nth-child(2) { animation-delay: 0.2s; }
+.speech-bar:nth-child(3) { animation-delay: 0.4s; }
+.speech-bar:nth-child(4) { animation-delay: 0.1s; }
+.speech-bar:nth-child(5) { animation-delay: 0.3s; }
+
+@keyframes wave {
+  0% { transform: scaleY(0.3); }
+  100% { transform: scaleY(1.2); }
+}

@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Smart Home IoT Dashboard - Premium Edition</title>
+    
+    <!-- Google Fonts: Poppins & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    
+    <!-- Global Style Sheet -->
+    <link rel="stylesheet" href="./style.css">
+  </head>
+  <body class="bg-slate-950 text-slate-100 font-sans min-h-screen overflow-x-hidden selection:bg-cyan-500 selection:text-slate-900">
+    
+    <!-- Loader Screen -->
+    <div id="loader-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-slate-950 transition-opacity duration-700">
+      <div class="relative flex flex-col items-center">
+        <!-- Neon Pulsing Logo Placeholder -->
+        <div class="w-24 h-24 rounded-2xl bg-gradient-to-tr from-cyan-500 to-indigo-600 flex items-center justify-center shadow-[0_0_50px_rgba(6,182,212,0.3)] animate-pulse mb-6">
+          <i class="fa-solid fa-house-laptop text-4xl text-white"></i>
+        </div>
+        
+        <!-- Loading Spinner -->
+        <div class="w-12 h-12 border-4 border-cyan-500 border-t-transparent rounded-full animate-spin mb-4"></div>
+        
+        <h2 class="text-xl font-semibold tracking-wider bg-gradient-to-r from-cyan-400 to-indigo-400 bg-clip-text text-transparent">
+          SMART HOME SYSTEM
+        </h2>
+        <p class="text-xs text-slate-400 font-mono mt-2 tracking-widest uppercase">Connecting to Database...</p>
+      </div>
+    </div>
+
+    <!-- Animated Glow Gradients Background -->
+    <div class="fixed -top-40 -left-40 w-96 h-96 bg-cyan-600 rounded-full blur-[150px] opacity-20 pointer-events-none animate-float-slow"></div>
+    <div class="fixed -bottom-40 -right-40 w-96 h-96 bg-indigo-600 rounded-full blur-[150px] opacity-20 pointer-events-none animate-float-delayed"></div>
+
+    <!-- Main App Container -->
+    <div class="relative max-w-7xl mx-auto px-4 py-6 sm:px-6 lg:px-8">
+      
+      <!-- Top Navigation/Header Bar -->
+      <header id="main-header" class="w-full rounded-2xl bg-slate-900/40 border border-slate-800/60 backdrop-blur-xl p-4 sm:p-6 mb-8 flex flex-col md:flex-row items-center justify-between gap-4 shadow-xl">
+        <div class="flex items-center gap-4">
+          <!-- Logo -->
+          <div class="w-12 h-12 rounded-xl bg-gradient-to-tr from-cyan-500 to-indigo-500 flex items-center justify-center shadow-[0_0_20px_rgba(6,182,212,0.3)]">
+            <i class="fa-solid fa-house-signal text-xl text-white"></i>
+          </div>
+          <div>
+            <h1 class="text-xl sm:text-2xl font-bold tracking-tight bg-gradient-to-r from-white via-slate-100 to-slate-400 bg-clip-text text-transparent">
+              SmartHome IoT <span class="text-xs font-mono px-2 py-1 bg-cyan-500/10 text-cyan-400 rounded-full border border-cyan-500/20">PRO v1.0</span>
+            </h1>
+            <p class="text-xs text-slate-400">Home Server Monitoring & Control Center</p>
+          </div>
+        </div>
+
+        <!-- Clock and Status indicators -->
+        <div class="flex flex-wrap items-center justify-end gap-x-6 gap-y-3">
+          <!-- Live Clock -->
+          <div class="text-right">
+            <div id="digital-clock" class="text-lg sm:text-xl font-mono font-bold text-cyan-400 tracking-wider">00:00:00</div>
+            <div id="digital-date" class="text-2xs text-slate-400 font-medium uppercase tracking-wider">MINGGU, 14 JUNI 2026</div>
+          </div>
+          
+          <div class="h-8 w-[1px] bg-slate-800 hidden sm:block"></div>
+
+          <!-- Status Indicators -->
+          <div class="flex flex-col gap-1 text-xs">
+            <!-- Firebase Connection -->
+            <div class="flex items-center gap-2">
+              <span id="firebase-dot" class="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse shadow-[0_0_8px_rgba(239,68,68,0.7)]"></span>
+              <span class="text-slate-300 font-mono">Firebase: <span id="firebase-status" class="text-red-400 font-bold">DISCONNECTED</span></span>
+            </div>
+            <!-- ESP32 Online Connection -->
+            <div class="flex items-center gap-2">
+              <span id="esp32-dot" class="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse shadow-[0_0_8px_rgba(239,68,68,0.7)]"></span>
+              <span class="text-slate-300 font-mono">Device ESP32: <span id="esp32-status" class="text-red-400 font-bold">OFFLINE</span></span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Grid Layout for monitoring, voice system, and relays -->
+      <main class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <!-- COLUMN 1: Monitoring Section (Suhu, Kelembaban, Voice Command) -->
+        <section class="lg:col-span-5 flex flex-col gap-8">
+          
+          <!-- Section Title: Sensor Monitoring -->
+          <div class="flex flex-col gap-2">
+            <h2 class="text-lg font-semibold tracking-wider text-slate-300 uppercase flex items-center gap-2">
+              <i class="fa-solid fa-gauge-high text-cyan-400"></i> Realtime Sensor
+            </h2>
+            <div class="h-[2px] w-12 bg-cyan-500 rounded-full"></div>
+          </div>
+
+          <!-- SENSORS METRICS (Bento Box style) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-6">
+            
+            <!-- Temperature Sensor Card -->
+            <div id="temp-card" class="relative group overflow-hidden rounded-2xl bg-gradient-to-b from-slate-900/80 to-slate-950/80 border border-slate-800 hover:border-orange-500/40 transition-all duration-500 p-6 shadow-xl backdrop-blur-md">
+              <div class="absolute -top-10 -right-10 w-32 h-32 bg-orange-500/10 rounded-full blur-2xl group-hover:bg-orange-500/20 transition-all duration-500"></div>
+              
+              <div class="flex items-center justify-between mb-4">
+                <span class="text-xs uppercase font-semibold font-mono tracking-wider text-orange-400 bg-orange-950/40 border border-orange-500/20 px-3 py-1 rounded-full">Suhu (Temperature)</span>
+                <i class="fa-solid fa-temperature-three-quarters text-2xl text-orange-400 filter drop-shadow-[0_0_10px_rgba(249,115,22,0.4)]"></i>
+              </div>
+
+              <!-- Flex container for values & gauge visual -->
+              <div class="flex items-center justify-between gap-4 mt-6">
+                <div>
+                  <div class="flex items-baseline">
+                    <span id="temp-val" class="text-5xl font-mono font-bold text-white transition-all duration-500">0.0</span>
+                    <span class="text-2xl font-semibold text-orange-400 ml-1">°C</span>
+                  </div>
+                  <p class="text-xs text-slate-400 mt-2 font-mono" id="temp-status">Status: Normal</p>
+                </div>
+
+                <!-- SVG Circular Gauge -->
+                <div class="relative w-24 h-24">
+                  <svg class="w-full h-full transform -rotate-90">
+                    <circle cx="48" cy="48" r="40" class="stroke-slate-800" stroke-width="6" fill="none" />
+                    <circle id="temp-gauge-ring" cx="48" cy="48" r="40" class="stroke-orange-500 transition-all duration-1000 ease-out" stroke-width="6" fill="none" stroke-dasharray="251.2" stroke-dashoffset="251.2" stroke-linecap="round" />
+                  </svg>
+                  <div class="absolute inset-0 flex items-center justify-center">
+                    <i class="fa-solid fa-fire text-lg text-orange-500/70"></i>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Humidity Sensor Card -->
+            <div id="humidity-card" class="relative group overflow-hidden rounded-2xl bg-gradient-to-b from-slate-900/80 to-slate-950/80 border border-slate-800 hover:border-blue-500/40 transition-all duration-500 p-6 shadow-xl backdrop-blur-md">
+              <div class="absolute -top-10 -right-10 w-32 h-32 bg-blue-500/10 rounded-full blur-2xl group-hover:bg-blue-500/20 transition-all duration-500"></div>
+
+              <div class="flex items-center justify-between mb-4">
+                <span class="text-xs uppercase font-semibold font-mono tracking-wider text-blue-400 bg-blue-950/40 border border-blue-500/20 px-3 py-1 rounded-full">Kelembaban (Humidity)</span>
+                <i class="fa-solid fa-droplet text-2xl text-blue-400 filter drop-shadow-[0_0_10px_rgba(59,130,246,0.4)]"></i>
+              </div>
+
+              <!-- Flex container for values & gauge visual -->
+              <div class="flex items-center justify-between gap-4 mt-6">
+                <div>
+                  <div class="flex items-baseline">
+                    <span id="humidity-val" class="text-5xl font-mono font-bold text-white transition-all duration-500">0</span>
+                    <span class="text-2xl font-semibold text-blue-400 ml-1">%</span>
+                  </div>
+                  <p class="text-xs text-slate-400 mt-2 font-mono" id="humidity-status">Status: Kering</p>
+                </div>
+
+                <!-- SVG Circular Gauge -->
+                <div class="relative w-24 h-24">
+                  <svg class="w-full h-full transform -rotate-90">
+                    <circle cx="48" cy="48" r="40" class="stroke-slate-800" stroke-width="6" fill="none" />
+                    <circle id="humidity-gauge-ring" cx="48" cy="48" r="40" class="stroke-blue-500 transition-all duration-1000 ease-out" stroke-width="6" fill="none" stroke-dasharray="251.2" stroke-dashoffset="251.2" stroke-linecap="round" />
+                  </svg>
+                  <div class="absolute inset-0 flex items-center justify-center">
+                    <i class="fa-solid fa-wind text-lg text-blue-500/70"></i>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- VOICE COMMAND PANEL -->
+          <div class="rounded-2xl bg-slate-900/40 border border-slate-800/80 p-6 shadow-xl backdrop-blur-md relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-24 h-24 bg-purple-500/5 rounded-full blur-xl pointer-events-none"></div>
+            
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center gap-2">
+                <div class="w-2.5 h-2.5 rounded-full bg-purple-500 shadow-[0_0_8px_rgba(168,85,247,0.7)]"></div>
+                <h3 class="text-sm font-semibold tracking-wider text-slate-300 uppercase">Voice Command System</h3>
+              </div>
+              <span id="voice-indicator" class="text-2xs font-mono bg-purple-950/40 border border-purple-500/20 text-purple-400 px-2 py-0.5 rounded-full uppercase tracking-wider">Ready</span>
+            </div>
+
+            <p class="text-xs text-slate-400 mb-4 leading-relaxed">
+              Klik tombol mikrofon di bawah dan ucapkan perintah suara (Bahasa Indonesia) untuk mengontrol peralatan rumah Anda.
+            </p>
+
+            <div class="flex items-center gap-4 bg-slate-950/60 p-4 rounded-xl border border-slate-800/50 mb-6">
+              <button id="btn-microphone" class="w-14 h-14 rounded-full bg-slate-900 hover:bg-purple-950 border border-slate-800 hover:border-purple-500/60 flex items-center justify-center text-slate-300 hover:text-purple-400 shadow-lg cursor-pointer transition-all duration-300 transform active:scale-95 group relative">
+                <i class="fa-solid fa-microphone text-xl" id="mic-icon"></i>
+                <!-- Double pulsating ring when active -->
+                <span id="mic-pulse" class="hidden absolute inset-0 rounded-full border-2 border-purple-500 animate-ping opacity-75"></span>
+              </button>
+              
+              <div class="flex-1 overflow-hidden">
+                <p class="text-2xs text-purple-400 font-mono tracking-widest uppercase">TERDETEKSI:</p>
+                <p id="speech-result" class="text-sm italic text-slate-400 font-medium truncate mt-1">"Belum ada perintah suara..."</p>
+              </div>
+            </div>
+
+            <!-- Command Cheat Sheet Accordion/Hint -->
+            <div class="bg-slate-900/60 rounded-xl p-3 border border-slate-800/40">
+              <div class="flex items-center gap-1.5 text-slate-400 text-2xs font-semibold uppercase tracking-wider mb-2">
+                <i class="fa-solid fa-circle-info text-cyan-400"></i> Daftar Perintah Suara yang Didukung:
+              </div>
+              <ul class="grid grid-cols-2 gap-x-3 gap-y-1 text-2xs font-mono text-slate-400">
+                <li class="flex items-center gap-1"><span class="w-1 h-1 bg-cyan-400 rounded-full"></span> "Nyalakan lampu [1-4]"</li>
+                <li class="flex items-center gap-1"><span class="w-1 h-1 bg-cyan-400 rounded-full"></span> "Matikan lampu [1-4]"</li>
+                <li class="flex items-center gap-1"><span class="w-1 h-1 bg-cyan-400 rounded-full"></span> "Nyalakan semua lampu"</li>
+                <li class="flex items-center gap-1"><span class="w-1 h-1 bg-cyan-400 rounded-full"></span> "Matikan semua lampu"</li>
+              </ul>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- COLUMN 2: Control Relays / Smart Switch Board -->
+        <section class="lg:col-span-7 flex flex-col gap-8">
+          
+          <!-- Section Title: Control Switch -->
+          <div class="flex flex-col gap-2">
+            <h2 class="text-lg font-semibold tracking-wider text-slate-300 uppercase flex items-center gap-2">
+              <i class="fa-solid fa-toggle-on text-emerald-400 animate-pulse"></i> Kontrol Switch Relay
+            </h2>
+            <div class="h-[2px] w-12 bg-emerald-500 rounded-full"></div>
+          </div>
+
+          <!-- Relays Switch Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-6" id="relays-grid">
+            
+            <!-- Relay 1 -->
+            <div id="relay-card-1" data-relay="relay1" class="relative overflow-hidden rounded-2xl bg-gradient-to-b from-slate-900/80 to-slate-950/80 border border-slate-800 transition-all duration-500 p-6 shadow-xl backdrop-blur-md flex flex-col justify-between h-[230px] group">
+              <!-- Background Radial Glow when active -->
+              <div class="relay-glow absolute inset-0 bg-radial-glow transition-opacity duration-500 opacity-0 pointer-events-none"></div>
+
+              <div class="relative flex items-center justify-between z-10">
+                <div class="flex items-center gap-3">
+                  <!-- Bulb Container -->
+                  <div class="lamp-container w-12 h-12 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center transition-all duration-500 shadow-md">
+                    <i class="fa-solid fa-lightbulb text-xl text-slate-600 lamp-icon transition-all duration-500"></i>
+                  </div>
+                  <div>
+                    <h3 class="text-sm font-semibold text-slate-200">RELAY SWITCH 1</h3>
+                    <p class="text-2xs text-slate-400 tracking-wider uppercase font-mono mt-0.5">Lampu Teras</p>
+                  </div>
+                </div>
+                <!-- Status Badge -->
+                <span class="status-badge text-2xs font-mono uppercase bg-slate-950 border border-slate-800 text-slate-400 px-2.5 py-1 rounded-full px-2">OFF</span>
+              </div>
+
+              <!-- Button Controls -->
+              <div class="relative grid grid-cols-2 gap-3 z-10 mt-6 mt-auto">
+                <button class="btn-on w-full py-2.5 px-4 bg-slate-900 hover:bg-emerald-500/10 hover:border-emerald-500/40 border border-slate-800 hover:text-emerald-400 rounded-xl font-semibold text-xs tracking-wider transition-all duration-300 active:scale-95 cursor-pointer">
+                  ON
+                </button>
+                <button class="btn-off w-full py-2.5 px-4 bg-slate-900 hover:bg-rose-500/10 hover:border-rose-500/40 border border-slate-800 hover:text-rose-400 rounded-xl font-semibold text-xs tracking-wider transition-all duration-300 active:scale-95 cursor-pointer">
+                  OFF
+                </button>
+              </div>
+            </div>
+
+            <!-- Relay 2 -->
+            <div id="relay-card-2" data-relay="relay2" class="relative overflow-hidden rounded-2xl bg-gradient-to-b from-slate-900/80 to-slate-950/80 border border-slate-800 transition-all duration-500 p-6 shadow-xl backdrop-blur-md flex flex-col justify-between h-[230px] group">
+              <!-- Background Radial Glow when active -->
+              <div class="relay-glow absolute inset-0 bg-radial-glow transition-opacity duration-500 opacity-0 pointer-events-none"></div>
+
+              <div class="relative flex items-center justify-between z-10">
+                <div class="flex items-center gap-3">
+                  <!-- Bulb Container -->
+                  <div class="lamp-container w-12 h-12 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center transition-all duration-500 shadow-md">
+                    <i class="fa-solid fa-lightbulb text-xl text-slate-600 lamp-icon transition-all duration-500"></i>
+                  </div>
+                  <div>
+                    <h3 class="text-sm font-semibold text-slate-200">RELAY SWITCH 2</h3>
+                    <p class="text-2xs text-slate-400 tracking-wider uppercase font-mono mt-0.5">Lampu Ruang Tamu</p>
+                  </div>
+                </div>
+                <!-- Status Badge -->
+                <span class="status-badge text-2xs font-mono uppercase bg-slate-950 border border-slate-800 text-slate-400 px-2.5 py-1 rounded-full px-2">OFF</span>
+              </div>
+
+              <!-- Button Controls -->
+              <div class="relative grid grid-cols-2 gap-3 z-10 mt-6 mt-auto">
+                <button class="btn-on w-full py-2.5 px-4 bg-slate-900 hover:bg-emerald-500/10 hover:border-emerald-500/40 border border-slate-800 hover:text-emerald-400 rounded-xl font-semibold text-xs tracking-wider transition-all duration-300 active:scale-95 cursor-pointer">
+                  ON
+                </button>
+                <button class="btn-off w-full py-2.5 px-4 bg-slate-900 hover:bg-rose-500/10 hover:border-rose-500/40 border border-slate-800 hover:text-rose-400 rounded-xl font-semibold text-xs tracking-wider transition-all duration-300 active:scale-95 cursor-pointer">
+                  OFF
+                </button>
+              </div>
+            </div>
+
+            <!-- Relay 3 -->
+            <div id="relay-card-3" data-relay="relay3" class="relative overflow-hidden rounded-2xl bg-gradient-to-b from-slate-900/80 to-slate-950/80 border border-slate-800 transition-all duration-500 p-6 shadow-xl backdrop-blur-md flex flex-col justify-between h-[230px] group">
+              <!-- Background Radial Glow when active -->
+              <div class="relay-glow absolute inset-0 bg-radial-glow transition-opacity duration-500 opacity-0 pointer-events-none"></div>
+
+              <div class="relative flex items-center justify-between z-10">
+                <div class="flex items-center gap-3">
+                  <!-- Bulb Container -->
+                  <div class="lamp-container w-12 h-12 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center transition-all duration-500 shadow-md">
+                    <i class="fa-solid fa-lightbulb text-xl text-slate-600 lamp-icon transition-all duration-500"></i>
+                  </div>
+                  <div>
+                    <h3 class="text-sm font-semibold text-slate-200">RELAY SWITCH 3</h3>
+                    <p class="text-2xs text-slate-400 tracking-wider uppercase font-mono mt-0.5">Lampu Kamar Tidur</p>
+                  </div>
+                </div>
+                <!-- Status Badge -->
+                <span class="status-badge text-2xs font-mono uppercase bg-slate-950 border border-slate-800 text-slate-400 px-2.5 py-1 rounded-full px-2">OFF</span>
+              </div>
+
+              <!-- Button Controls -->
+              <div class="relative grid grid-cols-2 gap-3 z-10 mt-6 mt-auto">
+                <button class="btn-on w-full py-2.5 px-4 bg-slate-900 hover:bg-emerald-500/10 hover:border-emerald-500/40 border border-slate-800 hover:text-emerald-400 rounded-xl font-semibold text-xs tracking-wider transition-all duration-300 active:scale-95 cursor-pointer">
+                  ON
+                </button>
+                <button class="btn-off w-full py-2.5 px-4 bg-slate-900 hover:bg-rose-500/10 hover:border-rose-500/40 border border-slate-800 hover:text-rose-400 rounded-xl font-semibold text-xs tracking-wider transition-all duration-300 active:scale-95 cursor-pointer">
+                  OFF
+                </button>
+              </div>
+            </div>
+
+            <!-- Relay 4 -->
+            <div id="relay-card-4" data-relay="relay4" class="relative overflow-hidden rounded-2xl bg-gradient-to-b from-slate-900/80 to-slate-950/80 border border-slate-800 transition-all duration-500 p-6 shadow-xl backdrop-blur-md flex flex-col justify-between h-[230px] group">
+              <!-- Background Radial Glow when active -->
+              <div class="relay-glow absolute inset-0 bg-radial-glow transition-opacity duration-500 opacity-0 pointer-events-none"></div>
+
+              <div class="relative flex items-center justify-between z-10">
+                <div class="flex items-center gap-3">
+                  <!-- Bulb Container -->
+                  <div class="lamp-container w-12 h-12 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center transition-all duration-500 shadow-md">
+                    <i class="fa-solid fa-lightbulb text-xl text-slate-600 lamp-icon transition-all duration-500"></i>
+                  </div>
+                  <div>
+                    <h3 class="text-sm font-semibold text-slate-200">RELAY SWITCH 4</h3>
+                    <p class="text-2xs text-slate-400 tracking-wider uppercase font-mono mt-0.5">Lampu Dapur</p>
+                  </div>
+                </div>
+                <!-- Status Badge -->
+                <span class="status-badge text-2xs font-mono uppercase bg-slate-950 border border-slate-800 text-slate-400 px-2.5 py-1 rounded-full px-2">OFF</span>
+              </div>
+
+              <!-- Button Controls -->
+              <div class="relative grid grid-cols-2 gap-3 z-10 mt-6 mt-auto">
+                <button class="btn-on w-full py-2.5 px-4 bg-slate-900 hover:bg-emerald-500/10 hover:border-emerald-500/40 border border-slate-800 hover:text-emerald-400 rounded-xl font-semibold text-xs tracking-wider transition-all duration-300 active:scale-95 cursor-pointer">
+                  ON
+                </button>
+                <button class="btn-off w-full py-2.5 px-4 bg-slate-900 hover:bg-rose-500/10 hover:border-rose-500/40 border border-slate-800 hover:text-rose-400 rounded-xl font-semibold text-xs tracking-wider transition-all duration-300 active:scale-95 cursor-pointer">
+                  OFF
+                </button>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- ALL RELAYS CONTROL SHORTCUTS -->
+          <div class="rounded-2xl bg-slate-900/40 border border-slate-800 p-6 shadow-xl backdrop-blur-md">
+            <h3 class="text-sm font-semibold tracking-wider text-slate-300 uppercase mb-4 flex items-center gap-2">
+              <i class="fa-solid fa-screwdriver-wrench text-cyan-400"></i> Global Quick Control
+            </h3>
+            
+            <div class="grid grid-cols-2 gap-4">
+              <button id="btn-all-on" class="py-3 px-6 rounded-xl font-semibold text-xs uppercase tracking-wider bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-slate-950 shadow-lg cursor-pointer transition-all duration-300 hover:shadow-emerald-500/20 active:scale-95">
+                <i class="fa-solid fa-power-off mr-2"></i> Nyalakan Semua Lampu
+              </button>
+              <button id="btn-all-off" class="py-3 px-6 rounded-xl font-semibold text-xs uppercase tracking-wider bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-slate-950 shadow-lg cursor-pointer transition-all duration-300 hover:shadow-rose-500/20 active:scale-95">
+                <i class="fa-solid fa-power-off mr-2"></i> Matikan Semua Lampu
+              </button>
+            </div>
+          </div>
+
+        </section>
+
+      </main>
+
+      <!-- Footer credits and technical indicators for college presentation -->
+      <footer class="w-full mt-12 py-6 border-t border-slate-800/60 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-graduation-cap text-cyan-400"></i>
+          <span>Projek Tugas Akhir / Tugas IoT Kampus - Universitas Terkemuka</span>
+        </div>
+        <div class="flex items-center gap-4">
+          <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> RTDB SDK 10.12.2</span>
+          <span>&copy; 14 JUNI 2026</span>
+        </div>
+      </footer>
+
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-6 right-6 z-50 flex flex-col gap-3 max-w-sm w-full pointer-events-none"></div>
+
+    <!-- Load scripts exactly as requested -->
+    <script type="module" src="./script.js"></script>
+  </body>
+</html>

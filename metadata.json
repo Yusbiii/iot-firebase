@@ -1,0 +1,6 @@
+{
+  "name": "MyRumah",
+  "description": "Premium Smart Home IoT dashboard with Realtime Database, voice commands, and modern glassmorphism design.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
